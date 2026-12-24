@@ -124,10 +124,10 @@ export function play(hero, returnFocus, from = HOME, onClose) {
       hit = { x: 0, y: top + 34 * s, rx: 13 * s, ry: 38 * s };
     } else {
       g = draw(`<path d="M46 ${GROUND + 8}C56 ${y + 110} 50 ${y + 20} 26 ${y + 2}C18 ${y - 5} 8 ${y - 5} 0 ${y}" fill="none" stroke="#1F5C49" stroke-width="3"/>
-        <use href="#trumpet" transform="translate(0 ${y}) rotate(42) scale(1.1)"/>`, things);
+        <g transform="translate(0 ${y}) rotate(42) scale(1.1)"><use href="#trumpet"/><g transform="translate(0 37)"><g class="bloom"><use href="#bloom"/></g></g></g>`, things);
       hit = { x: -15, y: y + 17, rx: 20, ry: 22 };
     }
-    game.items.push({ kind: 'flower', g, x, hit });
+    game.items.push({ kind: 'flower', g, x, hit, opens: y <= 285 });
   }
 
   function addObstacle(x) {
@@ -256,7 +256,7 @@ export function play(hero, returnFocus, from = HOME, onClose) {
           if (touchesFlower(item)) {
             item.done = true;
             item.touched = clock;
-            item.g.classList.add('visited');
+            item.g.classList.add(item.opens ? 'open' : 'visited');
             stretch.speed = 3;
             game.energy = Math.min(1, game.energy + SIP);
             game.score += 1;

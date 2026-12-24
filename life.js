@@ -12,8 +12,10 @@ const narrow = matchMedia('(max-width: 1000px)');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Where the middle of the bird goes so its bill meets each flower. face 1 looks right, -1 looks left.
-const HOME = { x: 490.4, y: 298.4, face: 1 };
-const SECOND_TRUMPET = { x: 518, y: 348, face: 1 };
+// trumpet: which red flower, if any, opens while the bird drinks.
+const trumpets = document.querySelectorAll('#trumpet-vine .trumpet');
+const HOME = { x: 490.4, y: 298.4, face: 1, trumpet: trumpets[0] };
+const SECOND_TRUMPET = { x: 518, y: 348, face: 1, trumpet: trumpets[1] };
 const WIDE_STOPS = [SECOND_TRUMPET, { x: 219, y: 358, face: 1 }, { x: 193, y: 370, face: -1 }];
 const NARROW_STOPS = [SECOND_TRUMPET, { x: 494, y: 380, face: -1 }];
 
@@ -31,6 +33,7 @@ let face = 1, tilt = 0, back = 0, mouse = null;
 function measure() { scale = svg.getBoundingClientRect().width / 760; }
 
 function flyTo(next) {
+  stop.trumpet?.classList.remove('open');
   const distance = Math.hypot(next.x - at.x, next.y - at.y);
   trip = { from: { ...at }, to: next, start: clock, time: 0.55 + distance / 260 };
   stop = next;
@@ -79,6 +82,8 @@ export function step(dt) {
     flyTo(nextStop());
   }
 
+  if (!trip) stop.trumpet?.classList.add('open');
+
   face += clamp(facing - face, -9 * dt, 9 * dt);
   tilt += (lean - tilt) * Math.min(1, dt * 7);
   back += (backing - back) * Math.min(1, dt * 6);
@@ -122,6 +127,7 @@ function settle() {
   for (const [layer] of drift) layer.removeAttribute('transform');
   button.style.transform = '';
   hero.classList.remove('bird-away');
+  for (const trumpet of trumpets) trumpet.classList.remove('open');
   at = { ...HOME };
   stop = HOME;
   trip = mouse = null;

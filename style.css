@@ -74,6 +74,10 @@ h1 {
 #leaves-middle, .leaves-middle, .middle { --leaf: var(--leaf-middle); --vein: #3E8767; }
 #leaves-near, .leaves-near { --leaf: var(--leaf-near); --vein: #4C8C73; }
 
+/* A trumpet's petals are folded away until the bird touches it. */
+.bloom { transform: scale(0); transition: transform .3s ease-in; }
+.open .bloom { transform: scale(1); transition: transform .5s cubic-bezier(.3, 1.9, .5, 1); }
+
 .quill { fill: none; stroke-width: 1.2; stroke-opacity: .55; }
 
 /* Joints, in the bird's own coordinates, for the wings and tail to turn around. */
@@ -233,6 +237,7 @@ h1 {
 .playing:has(.torpor) .close { z-index: 4; }
 
 @media (prefers-reduced-motion: reduce) {
+  .bloom, .open .bloom { transition: none; }
   .energy.low, .prompt kbd, .finger { animation: none; }
 }
 
