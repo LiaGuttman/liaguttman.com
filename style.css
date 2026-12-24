@@ -23,6 +23,7 @@
 
   /* Width the 760-unit jungle is drawn at. Everything in the hero scales from it. */
   --scene: min(100vw, 160svh, 1720px);
+  --scene-left: calc(50% - var(--scene) / 2);
 }
 
 * { box-sizing: border-box; }
@@ -62,16 +63,16 @@ h1 {
 
 .jungle {
   position: absolute;
-  left: calc(50% - var(--scene) / 2);
+  left: var(--scene-left);
   bottom: 0;
   width: var(--scene);
   aspect-ratio: 760 / 440;
   overflow: visible;
 }
 
-#leaves-far { --leaf: var(--leaf-far); --vein: #8FC4AA; }
-#leaves-middle, .middle { --leaf: var(--leaf-middle); --vein: #3E8767; }
-#leaves-near { --leaf: var(--leaf-near); --vein: #4C8C73; }
+#leaves-far, .leaves-far { --leaf: var(--leaf-far); --vein: #8FC4AA; }
+#leaves-middle, .leaves-middle, .middle { --leaf: var(--leaf-middle); --vein: #3E8767; }
+#leaves-near, .leaves-near { --leaf: var(--leaf-near); --vein: #4C8C73; }
 
 .quill { fill: none; stroke-width: 1.2; stroke-opacity: .55; }
 
@@ -79,11 +80,115 @@ h1 {
 #bird-wing-far { transform-origin: 222px 150px; }
 #bird-wing-near { transform-origin: 204px 158px; }
 #bird-tail { transform-origin: 134px 240px; }
+#bird-body { transform-origin: 205px 180px; }
 
 #hint text { font-size: 10px; font-weight: 600; fill: var(--ink); }
 #hint path { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; }
 
 .narrow-only { display: none; }
+
+/* Game */
+
+.bird-button {
+  position: absolute;
+  z-index: 1;
+  /* Over the bird: 452 to 532 across and 100 to 188 up, in jungle units */
+  left: calc(var(--scene-left) + var(--scene) * 452 / 760);
+  bottom: calc(var(--scene) * 100 / 760);
+  width: calc(var(--scene) * 80 / 760);
+  height: calc(var(--scene) * 88 / 760);
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bird-button:focus-visible { outline: 3px solid var(--leaf-near); }
+
+.intro, #hint, #flowers, #leaves-middle, #leaves-near { transition: opacity .4s; }
+
+.playing {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  outline: none;
+  cursor: pointer;
+}
+.playing .intro, .playing #hint, .playing #flowers { opacity: 0; }
+.playing .bird-button { display: none; }
+/* While playing, dark green means "in the way", so the backdrop steps back. */
+.playing .jungle > g > :is(#leaves-near, .leaves-near) { opacity: 0; }
+.playing .jungle > g:not(.branch) > :is(#leaves-middle, .leaves-middle) { opacity: .4; }
+
+.visited { opacity: .35; transition: opacity .25s; }
+.fading { opacity: 0; transition: opacity .6s; }
+.branch { animation: appear .6s; }
+.asleep circle { display: none; }
+@keyframes appear { from { opacity: 0; } }
+
+.hud {
+  position: absolute;
+  z-index: 2;
+  inset: 1rem 1rem auto;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  animation: appear .4s;
+}
+.energy { width: 2.5rem; height: 3.75rem; }
+.energy.low { animation: pulse .6s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.15); } }
+.count { font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.close {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  padding: .75rem;
+  border: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+.close svg { display: block; }
+.close path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+
+.torpor {
+  position: absolute;
+  z-index: 3;
+  top: 1rem;
+  left: 50%;
+  width: min(27rem, 100% - 2rem);
+  transform: translateX(-50%);
+  padding: 1.25rem 1.5rem;
+  border-radius: 1.25rem;
+  background: #FFFFFF;
+  text-align: center;
+  cursor: auto;
+  animation: appear .4s;
+}
+.torpor span { display: block; margin-top: .5rem; font-weight: 600; }
+.torpor button {
+  display: block;
+  margin: .875rem auto .25rem;
+  padding: .625rem 1.5rem;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--leaf-near);
+  color: #FFFFFF;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.torpor button:hover { background: var(--ink); }
+.torpor a { display: inline-block; padding: .375rem; font-size: .9375rem; }
+:is(.torpor, .hud) button:focus-visible { outline: 3px solid var(--leaf-middle); outline-offset: 3px; }
+.playing:has(.torpor) .close { z-index: 4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .energy.low { animation: none; }
+}
 
 /* Projects */
 
@@ -145,15 +250,15 @@ a:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; bord
 
 /* Tablets and phones: keep the drawing large and centre it on the bird and its flowers. */
 @media (max-width: 1000px) {
-  :root { --scene: 1140px; }
+  :root { --scene: 1140px; --scene-left: calc(50% - 815px); }
   .hero { height: 560px; }
-  .jungle { left: calc(50% - 815px); }
   .intro { padding-top: 2.25rem; }
   h1 { font-size: clamp(3.25rem, 9vw, 4.25rem); }
   .intro p { font-size: 1.0625rem; }
   .wide-only { display: none; }
   .narrow-only { display: inline; }
   #hint text { font-size: 11.5px; }
+  .torpor { top: 4.25rem; padding: 1rem 1.25rem; }
 }
 
 @media (max-width: 860px) {
@@ -166,9 +271,8 @@ a:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; bord
 }
 
 @media (max-width: 350px) {
-  :root { --scene: 980px; }
+  :root { --scene: 980px; --scene-left: calc(50% - 700px); }
   .hero { height: 520px; }
-  .jungle { left: calc(50% - 700px); }
   .intro p { font-size: 1rem; }
   #hint text { font-size: 12.5px; }
 }

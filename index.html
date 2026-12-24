@@ -8,6 +8,7 @@
   <link rel="preload" href="fonts/la-belle-aurore-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
 </head>
 <body>
   <header class="hero">
@@ -115,7 +116,7 @@
           </g>
         </g>
 
-        <path id="ground" d="M-620 424C-500 410 -400 430 -260 420C-140 412 -80 434 0 424C120 408 220 430 380 422C540 414 640 430 760 418C900 408 1000 430 1120 420C1240 412 1320 428 1380 422V470H-620Z" fill="#1F5C49"/>
+        <path id="ground" d="M-620 424C-500 410 -400 430 -260 420C-140 412 -80 434 0 424C120 408 220 430 380 422C540 414 640 430 760 418C900 408 1000 430 1120 420C1240 412 1330 430 1381 424V470H-620Z" fill="#1F5C49"/>
 
         <!-- Male Broad-billed Hummingbird. Outer group places it; inner parts can move on their own. -->
         <g id="bird" transform="translate(449.4 264.4) scale(.2)">
@@ -268,7 +269,7 @@
           </g>
         </g>
 
-        <!-- Hidden until the game exists (phase 3): remove display="none" to show it. -->
+        <!-- Shown by site.js, since tapping the bird needs JavaScript. -->
         <g id="hint" display="none">
           <text class="wide-only" x="380" y="226" text-anchor="middle">Tap the bird</text>
           <path class="wide-only" d="M392 235C398 252 410 264 428 270"/>

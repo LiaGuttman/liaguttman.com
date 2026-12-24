@@ -1,0 +1,20 @@
+// Makes the bird a button. The game itself is only downloaded when someone taps it.
+const hero = document.querySelector('.hero');
+const button = document.createElement('button');
+button.type = 'button';
+button.className = 'bird-button';
+button.setAttribute('aria-label', 'Tap the bird');
+hero.append(button);
+document.getElementById('hint').removeAttribute('display');
+
+let loading = false;
+button.addEventListener('click', async () => {
+  if (loading) return;
+  loading = true;
+  try {
+    const { play } = await import('./game.js');
+    play(hero, button);
+  } finally {
+    loading = false;
+  }
+});
