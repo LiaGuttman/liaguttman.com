@@ -1,19 +1,27 @@
 // Keep the hummingbird fed. Distances are in jungle units (the drawing is 760 wide), times in seconds.
 
-// Tune these by playing.
-const TANK = 12;            // seconds a full tank lasts
+// Tune these by playing. Phones show less of what's coming, so they get a gentler game.
+const WIDE = {
+  tank: 12,          // seconds a full tank lasts
+  speed: 120,        // starting speed...
+  speedUp: 1.6,      // ...gained every second...
+  speedMax: 230,     // ...up to this
+  gap: 1.6,          // seconds between flowers at the start...
+  gapUp: 0.05,       // ...growing every second
+  gapMax: 4.6,       // past 4, even a perfect run slowly drains the tank
+  climb: 120,        // how far apart in height two flowers can be
+  obstacles: 1,      // chance of a leaf or vine between two flowers
+  size: 1,           // how tall those are
+  reach: 7,          // how close to a flower counts as a sip
+};
+const NARROW = { ...WIDE, tank: 14, speed: 94, speedUp: 1.1, speedMax: 165, gap: 1.9, gapUp: 0.055, gapMax: 5.4, climb: 90, obstacles: 0.65, size: 0.85, reach: 11 };
 const SIP = 1 / 3;          // tank refilled by one flower
 const BUMP = 0.1;           // tank lost by hitting a leaf or vine
-const SPEED = 120;          // starting speed...
-const SPEED_UP = 1.6;       // ...gained every second...
-const SPEED_MAX = 230;      // ...up to this
-const GAP = 1.6;            // seconds between flowers at the start...
-const GAP_UP = 0.05;        // ...growing every second
-const GAP_MAX = 4.6;        // past 4, even a perfect run slowly drains the tank
-const GRAVITY = 380;
-const LIFT = 520;
-const MAX_RISE = 180;
-const MAX_FALL = 165;
+const EASY_FLOWERS = 3;     // flowers before the first leaf or vine
+const HOP = 215;            // upward speed from one tap
+const GRAVITY = 620;
+const HOLD_RISE = 165;      // steady climb while holding
+const MAX_FALL = 250;
 
 const NS = 'http://www.w3.org/2000/svg';
 const HOME = { x: 490.4, y: 298.4 };   // centre of the bird's body on the resting page
@@ -57,7 +65,8 @@ function setUpLayers() {
     });
 }
 
-export function play(hero, returnFocus) {
+// from: where the bird is when tapped. onClose: runs when the page is back to normal.
+export function play(hero, returnFocus, from = HOME, onClose) {
   if (hero.classList.contains('playing')) return;
   setUpLayers();
 
@@ -88,22 +97,25 @@ export function play(hero, returnFocus) {
   const level = hud.querySelector('rect');
   const count = hud.querySelector('.count');
 
-  const game = { state: '', hold: false, energy: 1, score: 0, time: 0, bird: { x: 0, y: 0, vy: 0 }, items: [], step, close };
-  let view, scrolled, nextFlower, lastHeight, hurt, clock, tilt, sleep, card, frame, last;
+  const game = { state: '', hold: false, energy: 1, score: 0, time: 0, bird: { x: 0, y: 0, vy: 0 }, items: [], step, close, press, release };
+  let view, rules, scrolled, nextFlower, lastHeight, planted, hurt, clock, tilt, stretch, sleep, card, prompt, hops, frame, last;
 
   function measure() {
     const s = svg.getBoundingClientRect();
     const h = hero.getBoundingClientRect();
     const k = s.width / 760;
     view = { left: (h.left - s.left) / k, right: (h.right - s.left) / k, top: (h.top - s.top) / k };
-    view.birdX = view.left + Math.max(62, (view.right - view.left) * 0.24);
+    const wide = view.right - view.left;
+    view.birdX = view.left + Math.max(52, wide * 0.24);
+    rules = wide < 420 ? NARROW : WIDE;
   }
 
   /* Things in the way, and things to drink from */
 
   function addFlower(x) {
-    const y = clamp(lastHeight + random(-120, 120), view.top + 45, 345);
+    const y = clamp(lastHeight + random(-rules.climb, rules.climb) * (planted < EASY_FLOWERS ? 0.4 : 1), view.top + 60, 345);
     lastHeight = y;
+    planted += 1;
     let g, hit;
     if (y > 285) {
       const s = (GROUND - y) / 78 * random(0.95, 1.05);
@@ -122,13 +134,13 @@ export function play(hero, returnFocus) {
     // Leaves grow from the ground, vines hang from the top. There is always room to pass.
     const room = GROUND - view.top;
     if (Math.random() < 0.55) {
-      const h = random(0.3, 0.52) * room;
+      const h = random(0.3, 0.52) * room * rules.size;
       const lean = random(-9, 9);
       const s = h / 124;
       const g = draw(`<g class="leaves-near"><use href="#leaf" transform="translate(-10 ${GROUND + 6}) rotate(${lean - 26}) scale(${s * 0.55})"/><use href="#leaf" transform="translate(0 ${GROUND + 6}) rotate(${lean}) scale(${s})"/></g>`, things);
       game.items.push({ kind: 'leaf', g, x, h, s, lean: lean * Math.PI / 180 });
     } else {
-      const h = random(0.26, 0.48) * room;
+      const h = random(0.26, 0.48) * room * rules.size;
       const end = view.top + h;
       let leaves = '';
       for (let y = view.top + 14, side = 1; y < end - 14; y += 21, side = -side) {
@@ -139,12 +151,13 @@ export function play(hero, returnFocus) {
     }
   }
 
+  const speed = () => Math.min(rules.speedMax, rules.speed + rules.speedUp * game.time);
+
   function fill() {
     while (nextFlower < view.right + 80) {
-      const speed = Math.min(SPEED_MAX, SPEED + SPEED_UP * game.time);
-      const gap = speed * Math.min(GAP_MAX, GAP + GAP_UP * game.time);
+      const gap = speed() * Math.min(rules.gapMax, rules.gap + rules.gapUp * game.time);
       addFlower(nextFlower);
-      if (nextFlower > view.birdX + 380 || game.time > 3) addObstacle(nextFlower + gap * random(0.48, 0.58));
+      if (planted >= EASY_FLOWERS && Math.random() < rules.obstacles) addObstacle(nextFlower + gap * random(0.48, 0.58));
       nextFlower += gap;
     }
   }
@@ -154,7 +167,7 @@ export function play(hero, returnFocus) {
     for (let i = 0; i <= 4; i++) {
       const px = game.bird.x + 37 * i / 4;
       const py = game.bird.y - 14 * i / 4;
-      if (((px - item.x - item.hit.x) / (item.hit.rx + 7)) ** 2 + ((py - item.hit.y) / (item.hit.ry + 7)) ** 2 < 1) return true;
+      if (((px - item.x - item.hit.x) / (item.hit.rx + rules.reach)) ** 2 + ((py - item.hit.y) / (item.hit.ry + rules.reach)) ** 2 < 1) return true;
     }
     return false;
   };
@@ -186,11 +199,16 @@ export function play(hero, returnFocus) {
   function place() {
     for (const { wrap, period, rate } of layers) wrap.setAttribute('transform', `translate(${-(scrolled * rate % period)} 0)`);
     flowersAtRest.setAttribute('transform', `translate(${-scrolled} 0)`);
-    for (const item of game.items) item.g.setAttribute('transform', `translate(${item.x} 0)`);
-    bird.setAttribute('transform', `translate(${game.bird.x - 41} ${game.bird.y - 34}) rotate(${tilt} 41 34) scale(.2)`);
+    for (const item of game.items) {
+      // Anything just touched springs back and forth from its root.
+      const since = clock - item.touched;
+      const sway = since < 1.2 && !calm ? 9 * Math.exp(-4 * since) * Math.sin(18 * since) : 0;
+      item.g.setAttribute('transform', `translate(${item.x} 0) rotate(${sway} 0 ${item.kind === 'vine' ? view.top : GROUND})`);
+    }
+    bird.setAttribute('transform', `translate(${game.bird.x - 41} ${game.bird.y - 34}) rotate(${tilt} 41 34) translate(41 34) scale(${0.2 * (1 - stretch.by * 0.7)} ${0.2 * (1 + stretch.by)}) translate(-205 -170)`);
     bird.setAttribute('opacity', hurt > 0 && !calm && Math.floor(hurt * 12) % 2 ? 0.45 : 1);
     if (game.state !== 'asleep') {
-      const beat = Math.sin(clock * (game.hold ? 85 : 62));
+      const beat = Math.sin(clock * (game.bird.vy < 0 ? 85 : 62));
       wingNear.setAttribute('transform', `rotate(${-18 + beat * 34})`);
       wingFar.setAttribute('transform', `rotate(${10 - beat * 28})`);
       tail.setAttribute('transform', `rotate(${game.bird.vy * 0.04})`);
@@ -202,40 +220,56 @@ export function play(hero, returnFocus) {
   function step(dt) {
     clock += dt;
     hurt = Math.max(0, hurt - dt);
+    // A little spring: each hop stretches the bird, then it wobbles back into shape.
+    stretch.speed += (-420 * stretch.by - 13 * stretch.speed) * dt;
+    stretch.by = calm ? 0 : clamp(stretch.by + stretch.speed * dt, -0.22, 0.26);
 
     if (game.state === 'start') {
       // The bird leaves its flower and settles into place.
       const t = Math.min(1, clock / 0.9);
-      game.bird.x = HOME.x + (view.birdX - HOME.x) * ease(t);
-      scroll(SPEED * t * dt);
-      if (t === 1 || game.hold) game.state = 'fly';
+      game.bird.x = from.x + (view.birdX - from.x) * ease(t);
+      game.bird.y = from.y + (HOME.y - from.y) * ease(t);
+      if (t === 1) game.state = 'ready';
+    } else if (game.state === 'ready') {
+      // Hover until the first tap, so nobody loses energy while working out what to do.
+      game.bird.y = HOME.y + (calm ? 0 : Math.sin((clock - 0.9) * 3.5) * 7);
     } else if (game.state === 'fly') {
       game.time += dt;
       game.bird.x += (view.birdX - game.bird.x) * Math.min(1, dt * 5);
-      game.bird.vy = clamp(game.bird.vy + (game.hold ? -LIFT : GRAVITY) * dt, -MAX_RISE, MAX_FALL);
+      game.bird.vy = Math.min(MAX_FALL, game.bird.vy + GRAVITY * dt);
+      if (game.hold) game.bird.vy = Math.min(game.bird.vy, -HOLD_RISE);
       game.bird.y += game.bird.vy * dt;
       if (game.bird.y < view.top + 34) { game.bird.y = view.top + 34; game.bird.vy = Math.max(0, game.bird.vy); }
-      if (game.bird.y > GROUND - 26) { game.bird.y = GROUND - 26; game.bird.vy = Math.min(0, game.bird.vy); }
-      tilt += (game.bird.vy * 0.07 - tilt) * Math.min(1, dt * 10);
+      if (game.bird.y > GROUND - 26) {
+        game.bird.y = GROUND - 26;
+        if (game.bird.vy > 60) stretch.speed = -3.5;
+        game.bird.vy *= -0.6;
+      }
+      tilt += (game.bird.vy * 0.085 - tilt) * Math.min(1, dt * 10);
 
-      scroll(Math.min(SPEED_MAX, SPEED + SPEED_UP * game.time) * dt);
-      game.energy -= dt / TANK;
+      scroll(speed() * dt);
+      game.energy -= dt / rules.tank;
 
       for (const item of game.items) {
         if (item.done) continue;
         if (item.kind === 'flower') {
           if (touchesFlower(item)) {
             item.done = true;
+            item.touched = clock;
             item.g.classList.add('visited');
+            stretch.speed = 3;
             game.energy = Math.min(1, game.energy + SIP);
             game.score += 1;
             showScore();
+            if (!calm) count.animate([{ transform: 'scale(1.6)' }, { transform: 'scale(.9)' }, { transform: 'none' }], 350);
           }
         } else if (hurt === 0 && touchesObstacle(item)) {
           item.done = true;
+          item.touched = clock;
+          stretch.speed = -4;
           hurt = 0.9;
           game.energy -= BUMP;
-          game.bird.vy = item.kind === 'vine' ? 110 : -110;
+          game.bird.vy = item.kind === 'vine' ? 150 : -190;
         }
       }
       if (game.energy <= 0) fallAsleep();
@@ -260,7 +294,7 @@ export function play(hero, returnFocus) {
       item.g.remove();
       return false;
     });
-    if (game.state === 'start' || game.state === 'fly') fill();
+    if (game.state === 'fly') fill();
   }
 
   function tick(now) {
@@ -277,7 +311,8 @@ export function play(hero, returnFocus) {
     game.state = 'landing';
     game.hold = false;
     hurt = 0;
-    sleep = { at: clock, x: game.bird.x, y: game.bird.y, speed: Math.min(SPEED_MAX, SPEED + SPEED_UP * game.time) };
+    sleep = { at: clock, x: game.bird.x, y: game.bird.y, speed: speed() };
+    prompt?.remove();
     things.classList.add('fading');
     const x = view.birdX;
     sleep.branch = draw(`<path d="M${view.left - 20} 384C${x - 50} 376 ${x - 20} 368 ${x + 80} 371" fill="none" stroke="#8A6A4A" stroke-width="7" stroke-linecap="round"/>
@@ -310,10 +345,41 @@ export function play(hero, returnFocus) {
       <a href="https://hummingbirds.world">Meet the real ones</a>`;
     hero.append(card);
     const wake = card.querySelector('button');
-    wake.addEventListener('click', () => { reset(); begin(); });
-    // Someone still holding Space from the game shouldn't restart it by accident.
+    // Someone still tapping away shouldn't restart before they've seen their score.
+    const shown = performance.now();
+    wake.addEventListener('click', () => {
+      if (performance.now() - shown < 700) return;
+      reset();
+      from = { x: view.birdX + 12, y: 350 };   // off the branch
+      begin();
+    });
     wake.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
     wake.focus({ preventScroll: true });
+  }
+
+  /* Flying */
+
+  function press() {
+    if (game.state !== 'start' && game.state !== 'ready' && game.state !== 'fly') return;
+    game.state = 'fly';
+    game.hold = true;
+    game.bird.vy = -HOP;
+    stretch.speed = 4.5;
+    hops += 1;
+    if (hops === 3) prompt.classList.add('done');
+  }
+
+  function release() { game.hold = false; }
+
+  function showPrompt() {
+    const touch = matchMedia('(pointer: coarse)').matches;
+    prompt = document.createElement('p');
+    prompt.className = 'prompt';
+    prompt.setAttribute('role', 'status');
+    prompt.innerHTML = touch
+      ? '<span class="finger" aria-hidden="true"></span> Tap to fly up'
+      : 'Press <kbd>Space</kbd> to fly up';
+    hero.append(prompt);
   }
 
   /* Start, restart, close */
@@ -325,7 +391,8 @@ export function play(hero, returnFocus) {
     sleep?.branch.remove();
     sleep?.eye?.remove();
     card?.remove();
-    sleep = card = null;
+    prompt?.remove();
+    sleep = card = prompt = null;
     bird.classList.remove('asleep');
     for (const part of [wingNear, wingFar, tail, body, flowersAtRest]) part.removeAttribute('transform');
     for (const { wrap } of layers) wrap.removeAttribute('transform');
@@ -335,10 +402,12 @@ export function play(hero, returnFocus) {
 
   function begin() {
     measure();
-    Object.assign(game, { state: 'start', hold: false, energy: 1, score: 0, time: 0, items: [], bird: { ...HOME, vy: 0 } });
-    scrolled = hurt = clock = tilt = 0;
+    Object.assign(game, { state: 'start', hold: false, energy: 1, score: 0, time: 0, items: [], bird: { ...from, vy: 0 } });
+    scrolled = hurt = clock = tilt = hops = planted = 0;
+    stretch = { by: 0, speed: 0 };
     lastHeight = 265;
-    nextFlower = view.birdX + 330;
+    nextFlower = view.birdX + (rules === NARROW ? 190 : 300);
+    showPrompt();
     showEnergy();
     showScore();
     fill();
@@ -356,6 +425,7 @@ export function play(hero, returnFocus) {
     hero.classList.remove('playing');
     hero.removeAttribute('tabindex');
     returnFocus?.focus({ preventScroll: true });
+    onClose?.();
   }
 
   const listeners = new AbortController();
@@ -365,20 +435,20 @@ export function play(hero, returnFocus) {
   on(hero, 'pointerdown', (e) => {
     if (isControl(e) || game.state === 'asleep') return;
     e.preventDefault();
-    game.hold = game.state !== 'landing';
+    press();
   });
-  on(window, 'pointerup', () => { game.hold = false; });
-  on(window, 'pointercancel', () => { game.hold = false; });
+  on(window, 'pointerup', release);
+  on(window, 'pointercancel', release);
   on(hero, 'contextmenu', (e) => { if (!isControl(e)) e.preventDefault(); });
   on(window, 'keydown', (e) => {
     if (e.key === 'Escape') { close(); return; }
     if (e.code !== 'Space' || isControl(e) || game.state === 'asleep') return;
     e.preventDefault();
-    game.hold = game.state !== 'landing';
+    if (!e.repeat) press();
   });
-  on(window, 'keyup', (e) => { if (e.code === 'Space') game.hold = false; });
-  on(window, 'blur', () => { game.hold = false; });
-  on(document, 'visibilitychange', () => { game.hold = false; });
+  on(window, 'keyup', (e) => { if (e.code === 'Space') release(); });
+  on(window, 'blur', release);
+  on(document, 'visibilitychange', release);
   on(window, 'resize', measure);
   hud.querySelector('.close').addEventListener('click', close);
 

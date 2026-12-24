@@ -1,4 +1,6 @@
 // Makes the bird a button. The game itself is only downloaded when someone taps it.
+import { start, pause, resume } from './life.js';
+
 const hero = document.querySelector('.hero');
 const button = document.createElement('button');
 button.type = 'button';
@@ -13,8 +15,10 @@ button.addEventListener('click', async () => {
   loading = true;
   try {
     const { play } = await import('./game.js');
-    play(hero, button);
+    play(hero, button, pause(), resume);
   } finally {
     loading = false;
   }
 });
+
+start(button);
