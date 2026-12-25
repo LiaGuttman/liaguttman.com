@@ -85,7 +85,6 @@ h1 {
 #bird-wing-near { transform-origin: 204px 158px; }
 #bird-tail { transform-origin: 134px 240px; }
 #bird-body { transform-origin: 205px 180px; }
-#egg { transform-origin: 594px 571px; }
 
 #hint text { font-size: 10px; font-weight: 600; fill: var(--ink); }
 #hint path { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; }
@@ -246,7 +245,7 @@ h1 {
 main {
   position: relative;
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: repeat(10, 1fr);
   gap: 1.5rem;
   max-width: 76rem;
   margin: 0 auto;
@@ -258,6 +257,10 @@ main {
   border-radius: 1.25rem;
   padding: 2rem;
 }
+
+.night { grid-column: span 6; }
+.spoonbill { grid-column: span 4; }
+.work { grid-column: span 5; }
 
 .card h2 { font-size: 1.625rem; line-height: 1.25; font-weight: 600; }
 
@@ -271,24 +274,33 @@ main {
 
 .card-text { flex: 1; }
 .night p { margin: .75rem 0 1.25rem; color: #D5DAF5; }
-.night a { font-weight: 600; }
+.card a { font-weight: 600; }
 /* The whole card is the link. */
-.night a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 
 .flock { flex: none; display: block; }
 .flock-tall { width: 11.5rem; }
 .flock-strip { display: none; }
 
-.hatching {
+.card:not(.night) p { margin: .5rem 0 1rem; }
+
+.spoonbill {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  border: 2px dashed var(--leaf-middle);
+  gap: 1.25rem;
+  background: #F9B7C3;
+  color: #3B0A22;
 }
-.nest { width: 9.5rem; margin-bottom: 1.25rem; overflow: visible; }
-.hatching p { margin-top: .375rem; }
+.wader { display: block; height: 13rem; margin: 0 auto; }
+
+.work {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  background: #FFFFFF;
+}
+.work h2 { font-size: 1.375rem; }
+.logo { flex: none; width: 3.25rem; }
 
 footer { padding: 1.75rem 1.25rem 2rem; text-align: center; }
 footer a { display: inline-block; padding: .625rem .25rem; }
@@ -296,8 +308,8 @@ footer a { display: inline-block; padding: .625rem .25rem; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; border-radius: .25rem; }
-.night a:focus-visible { outline: none; }
-.night a:focus-visible::after { outline: 3px solid var(--leaf-near); outline-offset: 3px; }
+.card a:focus-visible { outline: none; }
+.card a:focus-visible::after { outline: 3px solid var(--leaf-near); outline-offset: 3px; }
 
 /* Tablets and phones: keep the drawing large and centre it on the bird and its flowers. */
 @media (max-width: 1000px) {
@@ -314,11 +326,10 @@ a:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; bord
 
 @media (max-width: 860px) {
   main { grid-template-columns: 1fr; padding: 1.25rem 1rem 0; gap: 1rem; }
-  .card { padding: 1.5rem; }
+  .card { grid-column: auto; padding: 1.5rem; }
   .night { flex-direction: column; align-items: stretch; gap: 1.25rem; }
   .flock-tall { display: none; }
   .flock-strip { display: block; width: 100%; max-width: 20rem; margin: 0 auto; }
-  .hatching { padding: 2rem 1.5rem; }
 }
 
 @media (max-width: 350px) {

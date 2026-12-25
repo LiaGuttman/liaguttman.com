@@ -1,4 +1,4 @@
-// What moves on the resting page: the bird, the leaves and the egg. Distances are in jungle units (760 wide).
+// What moves on the resting page: the bird, the leaves and the flowers. Distances are in jungle units (760 wide).
 
 const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -163,15 +163,6 @@ export function start(birdButton) {
   addEventListener('resize', measure);
   calm.addEventListener('change', update);
   narrow.addEventListener('change', () => { if (wanted) settle(); });
-
-  const nest = document.querySelector('.nest');
-  const egg = $('egg');
-  const wobble = () => {
-    if (calm.matches || egg.getAnimations().length) return;
-    egg.animate([0, -9, 8, -7, 5, -3, 0].map((d) => ({ transform: `rotate(${d}deg)` })), { duration: 900, easing: 'ease-in-out' });
-  };
-  nest.addEventListener('pointerenter', wobble);
-  nest.addEventListener('pointerdown', wobble);
 
   resume();
 }

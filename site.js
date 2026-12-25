@@ -1,5 +1,5 @@
 // Makes the bird a button. The game itself is only downloaded when someone taps it.
-import { start, pause, resume } from './life.js';
+import { start, pause, resume } from './life.js?v=2';
 
 const hero = document.querySelector('.hero');
 const button = document.createElement('button');

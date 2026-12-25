@@ -21,8 +21,8 @@
   <meta name="theme-color" content="#DCEFEA">
   <link rel="preload" href="fonts/la-belle-aurore-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="site.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="site.js?v=2"></script>
 </head>
 <body>
   <header class="hero">
@@ -339,14 +339,54 @@
       </svg>
     </section>
 
-    <section class="card hatching">
-      <svg class="nest" viewBox="536 520 116 74" aria-hidden="true" focusable="false">
-        <g id="egg"><ellipse cx="594" cy="548" rx="17" ry="23" fill="#FFFFFF" transform="rotate(10 594 548)"/></g>
-        <path d="M546 556C552 592 636 592 642 556C620 568 568 568 546 556Z" fill="#8A6A4A"/>
-        <path d="M540 562L560 570M648 562L628 570M556 578L578 574M632 578L610 574" fill="none" stroke="#5F4730" stroke-width="2"/>
+    <section class="card spoonbill">
+      <svg class="wader" viewBox="40 26 586 548" aria-hidden="true" focusable="false">
+        <circle cx="400" cy="250" r="218" fill="#ffd59a"/>
+        <g fill="none" stroke="#e0899c" stroke-width="4" stroke-linecap="round"><path d="M470 92q12-13 24 0q12-13 24 0M530 124q10-11 20 0q10-11 20 0M432 130q8-9 16 0q8-9 16 0"/></g>
+        <g stroke="#8f1635" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M352 376L346 470L354 566"/><path d="M410 372L432 458L412 562"/></g>
+        <path d="M492 304L586 352C566 372 528 378 488 366Z" fill="#ef9a52"/>
+        <path d="M234 316C236 254 300 226 376 238C448 250 506 292 556 344C506 366 470 384 414 392C330 402 244 384 234 316Z" fill="#f58ea3"/>
+        <path d="M246 344C290 384 400 390 520 352C470 384 420 394 392 394C320 398 262 384 246 344Z" fill="#dd6480"/>
+        <path d="M276 338C196 304 206 244 238 206C262 176 250 134 206 130" fill="none" stroke="#fff6f3" stroke-width="42" stroke-linecap="round"/>
+        <path d="M290 352C216 330 192 276 214 232" fill="none" stroke="#f3c9cd" stroke-width="12" stroke-linecap="round"/>
+        <path d="M302 262C380 240 474 284 572 352C486 372 402 372 344 350C304 334 286 298 302 262Z" fill="#f26d8a"/>
+        <path d="M308 276C356 262 420 292 470 332C414 340 338 330 308 276Z" fill="#cf1743"/>
+        <path d="M352 338C420 356 500 356 560 350M384 352C440 364 490 362 530 356" fill="none" stroke="#c94767" stroke-width="4" stroke-linecap="round"/>
+        <path d="M204 112C160 134 124 182 98 218C66 222 40 250 48 278C58 304 98 296 110 266C116 250 112 242 118 234C146 202 172 170 212 152Z" fill="#8d937c"/>
+        <path d="M190 130C156 156 128 194 106 228C84 234 64 252 66 270" fill="none" stroke="#c4c9ae" stroke-width="6" stroke-linecap="round"/>
+        <path d="M178 128C180 104 206 94 228 104C250 114 250 146 228 154C206 160 182 152 178 128Z" fill="#cdd19c"/>
+        <path d="M232 106C250 116 250 146 230 154" fill="none" stroke="#3b0a22" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="208" cy="124" r="8" fill="#cf1743"/><circle cx="208" cy="124" r="3.5" fill="#2a0616"/>
+        <path d="M296 568Q354 552 412 568M366 566Q414 554 470 566" fill="none" stroke="#c9506f" stroke-width="5" stroke-linecap="round"/>
       </svg>
-      <h2>Something is hatching</h2>
-      <p>Another bird project. Not ready yet.</p>
+      <div class="card-text">
+        <h2>Spoonbill</h2>
+        <p>Your eBird life list has a lot more to tell you: where your lifers came from, which endemics you’ve found, and which bird families are still missing. Free, private, no account.</p>
+        <a href="https://spoonbill.liaguttman.com">Visit spoonbill.liaguttman.com</a>
+      </div>
+    </section>
+
+    <section class="card work">
+      <svg class="logo" viewBox="214 259.9 1166 1166" aria-hidden="true" focusable="false">
+        <circle cx="797" cy="842.9" r="583" fill="#D32725"/>
+        <path d="M622.1 614.1V1037.7M960.3 614.1V1037.7M797 895.6V1123.2" fill="none" stroke="#FFFFFF" stroke-width="120.4" stroke-linecap="round"/>
+      </svg>
+      <div class="card-text">
+        <h2>SayVU</h2>
+        <p>An emergency management platform for cities, communities and organizations. Someone reports, and the right responders are on their way in seconds.</p>
+        <a href="https://www.sayvu.com">Visit sayvu.com</a>
+      </div>
+    </section>
+
+    <section class="card work">
+      <svg class="logo" viewBox="477 179 739 740" aria-hidden="true" focusable="false">
+        <path fill="#4250EC" d="M597.8 803.2L477.1 733.5L477.3 592.1L477.5 450.7L598.5 380.9C670.6 339.2 720.1 311.2 721.0 311.6C724.0 312.7 870.0 397.3 870.0 397.9C870.0 398.3 849.1 410.6 823.5 425.4L777.0 452.3L777.2 592.3L777.5 732.3L823.7 758.9C849.1 773.5 869.8 785.9 869.7 786.4C869.3 787.6 723.0 872.2 720.5 872.6C719.3 872.8 672.6 846.4 597.8 803.2ZM897.7 743.7C856.6 720.0 823.1 700.1 823.3 699.6C823.5 699.1 844.4 686.8 869.8 672.1L916.0 645.5L915.7 505.5L915.5 365.6L869.6 339.0C844.3 324.4 823.5 312.1 823.4 311.5C823.1 310.5 968.3 226.3 971.9 225.3C973.2 225.0 1014.6 248.4 1094.9 294.7L1216.0 364.5L1216.0 505.6L1216.0 646.6L1094.9 716.6C1028.3 755.0 973.5 786.6 973.1 786.7C972.8 786.8 938.9 767.5 897.7 743.7Z"/>
+      </svg>
+      <div class="card-text">
+        <h2 lang="es">Protección México</h2>
+        <p>Cybersecurity for companies in Mexico. It finds leaked passwords, exposed executive emails and fake sites using a company’s brand, before someone uses them.</p>
+        <a href="https://www.proteccionmexico.com" hreflang="es">Visit proteccionmexico.com</a>
+      </div>
     </section>
   </main>
 
