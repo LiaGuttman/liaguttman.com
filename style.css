@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "La Belle Aurore";
-  src: url("fonts/la-belle-aurore-latin.woff2") format("woff2");
+  font-family: "Nothing You Could Do";
+  src: url("fonts/nothing-you-could-do-latin.woff2") format("woff2");
   font-display: swap;
 }
 /* One variable file covers every weight used. */
@@ -56,7 +56,8 @@ h1, h2, p { margin: 0; }
 }
 
 h1 {
-  font: 400 calc(var(--scene) * .0495)/1.15 "La Belle Aurore", cursive;
+  font: 400 calc(var(--scene) * .043)/1.3 "Nothing You Could Do", cursive;
+  -webkit-text-stroke: .015em;
 }
 
 .intro p { font-size: clamp(1.0625rem, calc(var(--scene) * .0145), 1.5rem); }
@@ -274,7 +275,29 @@ main {
 
 .card-text { flex: 1; }
 .night p { margin: .75rem 0 1.25rem; color: #D5DAF5; }
-.card a { font-weight: 600; }
+/* Each button takes the color of the site it opens. */
+.card a {
+  display: inline-block;
+  padding: .625rem 1.25rem;
+  border-radius: 2rem;
+  background: var(--button);
+  color: var(--on-button, #FFFFFF);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.card p { text-wrap: pretty; }
+.night { --button: #8BE36B; --on-button: #060F2C; }
+.spoonbill { --button: #C2133D; }
+.sayvu { --button: #D32725; }
+.proteccion { --button: #4250EC; }
+.arrow { display: inline-block; margin-left: .25rem; transition: transform .2s; }
+.card:hover .arrow { transform: translateX(.3rem); }
+.card { transition: transform .2s; }
+.card:hover { transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) {
+  .card:hover, .card:hover .arrow { transform: none; }
+}
 /* The whole card is the link. */
 .card a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 
@@ -304,6 +327,20 @@ main {
 
 footer { padding: 1.75rem 1.25rem 2rem; text-align: center; }
 footer a { display: inline-block; padding: .625rem .25rem; }
+.copy {
+  margin-left: .5rem;
+  min-width: 5.5rem;
+  padding: .5rem 1rem;
+  border: 1.5px solid var(--leaf-near);
+  border-radius: 2rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.copy:hover { background: #FFFFFF; }
+.copy:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; }
 
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -316,7 +353,7 @@ a:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; bord
   :root { --scene: 1140px; --scene-left: calc(50% - 815px); }
   .hero { height: 560px; }
   .intro { padding-top: 2.25rem; }
-  h1 { font-size: clamp(3.25rem, 9vw, 4.25rem); }
+  h1 { font-size: clamp(2.75rem, 8vw, 3.75rem); }
   .intro p { font-size: 1.0625rem; }
   .wide-only { display: none; }
   .narrow-only { display: inline; }
@@ -328,6 +365,10 @@ a:focus-visible { outline: 3px solid var(--leaf-near); outline-offset: 3px; bord
   main { grid-template-columns: 1fr; padding: 1.25rem 1rem 0; gap: 1rem; }
   .card { grid-column: auto; padding: 1.5rem; }
   .night { flex-direction: column; align-items: stretch; gap: 1.25rem; }
+  .work { display: grid; grid-template-columns: auto 1fr; gap: .75rem 1rem; align-items: center; }
+  .work .card-text { display: contents; }
+  .work p, .work a { grid-column: 1 / -1; justify-self: start; }
+  .card.work p { margin: 0 0 .25rem; }
   .flock-tall { display: none; }
   .flock-strip { display: block; width: 100%; max-width: 20rem; margin: 0 auto; }
 }

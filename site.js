@@ -22,3 +22,30 @@ button.addEventListener('click', async () => {
 });
 
 start(button);
+
+// The address opens a mail app only where one is set up, so it can also be copied.
+const email = document.querySelector('.email');
+const copy = document.createElement('button');
+copy.type = 'button';
+copy.className = 'copy';
+copy.textContent = 'Copy';
+copy.setAttribute('aria-label', 'Copy email address');
+copy.setAttribute('aria-live', 'polite');
+copy.addEventListener('click', async () => {
+  let copied = true;
+  try {
+    await navigator.clipboard.writeText(email.textContent);
+  } catch {
+    // Older way, which also leaves the address selected if copying is blocked.
+    getSelection().selectAllChildren(email);
+    copied = document.execCommand('copy');
+  }
+  if (!copied) return;
+  copy.textContent = 'Copied';
+  copy.setAttribute('aria-label', 'Email address copied');
+  setTimeout(() => {
+    copy.textContent = 'Copy';
+    copy.setAttribute('aria-label', 'Copy email address');
+  }, 2000);
+});
+email.after(copy);
